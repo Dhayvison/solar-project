@@ -115,3 +115,9 @@ media/
 # !**/migrations
 # !**/migrations/__init__.py
 startproject
+
+# Arquivos estáticos gerados (ESTE É CRUCIAL)
+staticfiles/
+
+# Arquivos de mídia gerados (Arquivos que o usuário sobe)
+mediafiles/
