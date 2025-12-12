@@ -1,0 +1,21 @@
+/* Estilo para o container do mapa */
+.leaflet-map-container {
+    height: 300px;
+    /* Altura do mapa */
+    width: 100%;
+    margin-top: 10px;
+    border: 1px solid #ccc;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Garante que os campos de Lat/Lon fiquem invisíveis, pois o usuário usará o mapa */
+.map-lat-lon-fields label {
+    font-weight: bold;
+}
+
+.map-lat-lon-fields input {
+    /* Oculta os campos de texto do Lat/Lon, deixando apenas o valor ser visível (opcional) */
+    /* Se preferir que fiquem visíveis para digitação manual, remova este bloco */
+    background-color: #f3f3f3;
+    cursor: default;
+}

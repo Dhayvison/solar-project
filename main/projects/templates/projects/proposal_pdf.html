@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Proposta Técnica Solar - {{ project.name }}</title>
+    <style>
+        /* CSS básico para formatação do PDF */
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 800px;
+            margin: 30px auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Proposta de Dimensionamento Fotovoltaico</h1>
+        <h2>{{ project.name }}</h2>
+
+        <p>{{ project.client.name }}</p>
+        <p>{{ project.projectaddress }}</p>
+
+        <hr>
+
+        <h3>Condições de Instalação</h3>
+
+        {% for area in project.installationarea_set.all %}
+        <table>
+            <caption>
+                <h4>
+                    {{ area.name|default:"Geral" }}
+                </h4>
+            </caption>
+            <tr>
+                <th>
+                    Área Disponível
+                </th>
+                <td>{{ area.area_sqm|floatformat:1 }} m²</td>
+                <th>
+                    Dimensões
+                </th>
+                <td>{{ area.width_m|floatformat:1 }} m x {{ area.length_m|floatformat:1 }} m</td>
+            </tr>
+            <tr>
+                <th>Azimute</th>
+                <td>{{ area.azimuth }}°</td>
+                <th>Inclinação (Tilt)</th>
+                <td>{{ area.tilt_angle }}°</td>
+            </tr>
+            <tr>
+                <th>Fator de Perdas</th>
+                <td>{{ area.system_loss_factor }}</td>
+                <th>Fator de Sombreamento</th>
+                <td>{{ area.shading_factor }}</td>
+            </tr>
+        </table>
+        {% endfor %}
+
+        <hr>
+
+        <h3>Análise de Consumo e Dimensionamento</h3>
+        <table>
+            <tr>
+                <th>Horas de Sol Pleno</th>
+                <td>{{ project.projectaddress.solar_hours_per_day }} h/dia</td>
+            </tr>
+            <tr>
+                <th>Consumo Médio</th>
+                <td>{{ project.monthly_consumption_kwh }} kWh/mês</td>
+            </tr>
+            <tr>
+                <th>Consumo Diário Médio</th>
+                <td>{{ project.calculated_average_daily_consumption|floatformat:2 }} kWh</td>
+            </tr>
+            <tr>
+                <th>Potência Mínima Requerida</th>
+                <td>{{ project.calculated_peak_power_kwp|default:"N/A" }} kWp</td>
+            </tr>
+        </table>
+
+        <hr>
+
+        <h3>Equipamentos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Equipamento</th>
+                    <th>Modelo (Marca)</th>
+                    <th>Potência</th>
+                    <th>Quantidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in project.projectequipment_set.all %}
+                <tr>
+                    {% if item.panel %}
+                    <td>Painel Fotovoltaico</td>
+                    <td>{{ item.panel.model }} ({{ item.panel.brand }})</td>
+                    <td>{{ item.panel.peak_power_w }} Wp</td>
+                    {% elif item.inverter %}
+                    <td>Inversor</td>
+                    <td>{{ item.inverter.model }} ({{ item.inverter.brand }})</td>
+                    <td>{{ item.inverter.power_rating_w }} W</td>
+                    {% else %}
+                    <td>Outros</td>
+                    <td>N/A</td>
+                    <td>N/A</td>
+                    {% endif %}
+                    <td>{{ item.quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Viabilidade</h3>
+        <table>
+            <tbody>
+                <tr>
+                    <th>Produção Estimada (kWh/mês)</th>
+                    <td>{{ project.calculated_monthly_production_kwh|default:"N/A" }} kWh</td>
+
+                    <th>Consumo Atendido?</th>
+                    <td>
+                        {% if project.calculated_consumption_is_met %}
+                        <span class="success">Sim</span>
+                        {% else %}
+                        <span class="fail">Não</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Área Necessária (m²)</th>
+                    <td>{{ project.calculated_required_area_sqm|floatformat:1|default:"N/A" }} m²</td>
+
+
+                    <th>Área Disponível (m²)</th>
+                    <td>{{ project.calculated_total_available_area_sqm|floatformat:1|default:"N/A" }} m²</td>
+                </tr>
+
+                <tr>
+                    <th>Custo total de investimento (CapEx)</th>
+                    <td>R$ {{ project.calculated_total_system_cost|floatformat:"2g"|default:"N/A" }}</td>
+
+                    <th>Economia mensal (R$)</th>
+                    <td>R$ {{ project.calculated_generation_economy_per_month|floatformat:"2g"|default:"N/A" }}</td>
+                </tr>
+
+                <tr>
+                    <th>Economia anual (R$)</th>
+                    <td>R$ {{ project.calculated_generation_economy_per_year|floatformat:"2g"|default:"N/A" }}</td>
+
+                    <th>Payback Estimado</th>
+                    <td>{{ project.calculated_payback_years|floatformat:0|default:"N/A" }} Anos</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>
