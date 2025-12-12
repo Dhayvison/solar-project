@@ -38,7 +38,9 @@ COST_PER_INSTALLED_KWP = env.float('COST_PER_INSTALLED_KWP', default=5000)
 VALUE_KWH = env.float('VALUE_KWH', default=0.90)
 FIXED_PROJECT_COST = env.float('FIXED_PROJECT_COST', default=1500)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    env('ALLOWED_HOSTS', default='localhost')
+]
 
 
 # Application definition
@@ -96,6 +98,12 @@ DATABASES = {
     }
 }
 
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -130,4 +138,22 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'mediafiles'
+
+# --- Configurações de Segurança para Produção (Recomendado) ---
+if not DEBUG:
+    # Garante que cookies de sessão e CSRF sejam enviados apenas via HTTPS
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    
+    # Redirecionamento HTTPS
+    # Se você for forçar HTTPS no PythonAnywhere (recomendado):
+    # SECURE_SSL_REDIRECT = True 
+    
+    # Previne ataques de clickjacking e XSS
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
